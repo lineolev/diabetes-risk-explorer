@@ -1,0 +1,8 @@
+# Versions match the ones used to train and test the model.
+streamlit==1.68.0
+pandas
+numpy
+scikit-learn==1.6.1
+joblib
+matplotlib
+seaborn
