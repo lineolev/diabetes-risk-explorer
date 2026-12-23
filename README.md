@@ -1,9 +1,73 @@
 # Diabetes Risk Explorer
 
-A beginner machine-learning project that learns from the Pima Indians Diabetes dataset, with a web app anyone can try.
+A diabetes risk screening demo built from the Pima Indians dataset: enter a few health measurements, see how closely the profile resembles patients who had diabetes, and see how far the model can be trusted.
 
 **Try the app: https://diabetes-risk-explorer-ly.streamlit.app/**
 
 If the app shows a "gone to sleep" screen, click the button to wake it. This takes about 30 seconds.
 
-This is a student learning project. It is not medical advice and not a diagnosis.
+> This is a student learning project. It is not medical advice and not a diagnosis.
+
+![The app's input form](images/form.png)
+![A flagged result](images/result.png)
+![The "what if the flag line moved?" slider](images/slider.png)
+
+## How it works
+
+1. **Clean:** in this dataset a 0 sometimes means "not measured" (for example, a blood pressure of 0). I turned those zeros into blanks.
+2. **Split:** 614 patients for training and 154 for testing. The test patients stay hidden until the end.
+3. **Pipeline:** one scikit-learn Pipeline fills the blanks with the median of the training patients, rescales the numbers, and trains the model. Because it learns only from the training patients, the test results are not inflated by data leakage.
+4. **Compare:** I compared four models and chose the Random Forest using cross-validation, not a single test split.
+5. **App:** the Streamlit app loads the saved Pipeline, shows a score, warns when a value is outside the range the model learned from, and lets you move the flag line to see the trade-off.
+
+## Results
+
+Measured on 154 test patients (54 with diabetes, 100 without):
+
+| Model | Accuracy | Precision | Recall | AUC |
+|---|---|---|---|---|
+| Logistic Regression | 0.71 | 0.60 | 0.50 | 0.81 |
+| Decision Tree | 0.68 | 0.55 | 0.48 | 0.64 |
+| Decision Tree (depth 4) | 0.79 | 0.70 | 0.69 | 0.79 |
+| **Random Forest (chosen)** | 0.77 | 0.70 | 0.61 | 0.82 |
+
+Why the Random Forest: its cross-validated AUC is higher and steadier than the depth-4 tree's (0.82 give or take 0.02, against 0.76 give or take 0.03). Tuning it made the test result slightly worse, so I kept the untuned version.
+
+At the app's default flag line (score above 0.50), the model caught 33 of the 54 patients with diabetes, missed 21, and wrongly flagged 14 of the 100 patients without diabetes.
+
+## Limitations
+
+- The model learned from 768 women aged 21 or older of Pima heritage. It may not work for men, younger people or other populations.
+- It misses about 4 in 10 people who do have diabetes.
+- Half of the insulin values and about 3 in 10 skin-fold values in the data were missing, and the data set is small.
+- The score shows how much a profile resembles diabetic patients in the data. It is not a personal chance of having diabetes.
+
+## Run it yourself
+
+Use Python 3.12 or 3.13 (the pinned scikit-learn 1.6.1 does not install on 3.14).
+
+```
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+To rerun the analysis, open `diabetes_notebook.ipynb` in Google Colab and upload `diabetes.csv` when asked.
+
+## Files
+
+- `diabetes_notebook.ipynb`: the full analysis, with charts and results
+- `app.py`: the Streamlit app
+- `models/`: the trained model (one scikit-learn Pipeline)
+- `results/`: the model's scores on the test patients, used by the slider
+- `images/`: screenshots for this README
+- `requirements.txt`: package versions
+
+## Data
+
+The data is not included in this repository. I downloaded `diabetes.csv` from [Pima Indians Diabetes Database on Kaggle](https://www.kaggle.com/datasets/mragpavank/diabetes), whose license is listed as "Unknown", so I link to it instead of copying it.
+
+The data comes from the National Institute of Diabetes and Digestive and Kidney Diseases (donor: Vincent Sigillito, via the UCI Machine Learning Repository). Citation: Smith, J.W., Everhart, J.E., Dickson, W.C., Knowler, W.C., and Johannes, R.S. (1988). Using the ADAP learning algorithm to forecast the onset of diabetes mellitus. Proceedings of the Symposium on Computer Applications and Medical Care, 261-265. IEEE Computer Society Press.
+
+## License
+
+The code in this repository is under the MIT license. The dataset keeps its original owners' terms.
