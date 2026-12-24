@@ -39,11 +39,23 @@ At the app's default flag line (score above 0.50), the model caught 33 of the 54
 
 ## Limitations
 
+**Does missing data matter?** I retrained without Insulin and SkinThickness (about half and 3 in 10 of their values were hidden zeros). Nothing changed: AUC stayed at 0.84 (Logistic Regression) and 0.83 (Random Forest), and recall moved by at most 0.01. In this data those two columns add no measurable value. The app still accepts them, and "I don't know" is fine.
+
+## Limitations
+
 - The model learned from 768 women aged 21 or older of Pima heritage. It may not work for men, younger people or other populations.
 - It misses about 4 in 10 people who do have diabetes.
 - Half of the insulin values and about 3 in 10 skin-fold values in the data were missing, and the data set is small.
 - The score shows how much a profile resembles diabetic patients in the data. It is not a personal chance of having diabetes.
 - The glucose value must be the 2-hour value from a glucose tolerance test. A fasting or random glucose is not comparable and would give a misleadingly low score.
+
+## Decisions and why
+
+1. **Zeros became blanks.** A blood pressure of 0 is impossible, so a 0 means "not measured". Keeping zeros as numbers would have distorted the charts and the model.
+2. **Blanks are filled inside the pipeline, after the split.** Filling first lets the test patients influence the typical values (data leakage). The pipeline learns them from the training patients only.
+3. **I kept the Random Forest although Logistic Regression is as good.** The Random Forest catches slightly more patients with diabetes (recall 0.60 against 0.56) and was already trained and deployed.
+4. **Models are judged by repeated cross-validation, not one split.** On the single 154-patient test, the depth-4 tree looked best (accuracy 0.79), but over 50 runs it averaged 0.73.
+5. **The flag line stays at 0.50, and the slider is for exploring only.** The same 154 patients measured the model, so a line tuned on them would look better than it really is.
 
 ## Run it yourself
 
