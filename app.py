@@ -1,4 +1,4 @@
-"""Diabetes risk screening demo (Streamlit).
+"""Diabetes Risk Explorer (Streamlit demo).
 
 Run it on your computer:   streamlit run app.py
 Needs these files (saved from the notebook):
@@ -47,9 +47,9 @@ def load_test_results():
     return pd.read_csv(RESULTS_PATH)
 
 
-st.set_page_config(page_title="Diabetes Risk Screening Demo", layout="centered")
+st.set_page_config(page_title="Diabetes Risk Explorer", layout="centered")
 
-st.title("Diabetes Risk Screening Demo")
+st.title("Diabetes Risk Explorer")
 st.warning(
     "This is a student learning project. It is **not** medical advice and **not** a diagnosis. "
     "Only a clinician with a blood test can tell you if you have diabetes."
@@ -76,8 +76,12 @@ with st.form("patient_form"):
         age = st.number_input("Age (years)", 21, 100, 35)
         pregnancies = st.number_input("Number of pregnancies", 0, 20, 1)
         glucose = st.number_input(
-            "Glucose (mg/dL)", 40, 300, 120,
-            help="Blood sugar measured 2 hours after drinking a glucose solution (glucose tolerance test).")
+            "Glucose, 2 hours after a sugar drink (mg/dL)", 40, 300, 120,
+            help="Blood sugar measured 2 hours after drinking a glucose solution (glucose tolerance test). "
+                 "Do not enter a fasting or random value: those are lower and would give a misleadingly low score. "
+                 "If your lab reports mmol/L, multiply by 18.")
+        st.caption("Use the 2-hour value from a glucose tolerance test, not a fasting value. "
+                   "Lab report in mmol/L? Multiply by 18.")
         blood_pressure = st.number_input(
             "Blood pressure (mm Hg)", 30, 150, 72, help="The lower number (diastolic).")
         bmi = st.number_input(
@@ -86,11 +90,13 @@ with st.form("patient_form"):
     with right:
         skin = st.number_input(
             "Skin-fold thickness (mm)", 5, 100, DEFAULTS["SkinThickness"],
-            help="Thickness of the skin fold at the back of the upper arm.")
+            help="Thickness of the skin fold at the back of the upper arm. Most people have never had this "
+                 "measured: ticking \"I don't know\" is fine.")
         skin_unknown = st.checkbox("I don't know this one (use a typical value)")
         insulin = st.number_input(
             "Insulin (mu U/ml)", 10, 900, DEFAULTS["Insulin"],
-            help="Insulin level in the blood 2 hours after the glucose test.")
+            help="Insulin level in the blood 2 hours after the glucose test. Most people have never had this "
+                 "measured: ticking \"I don't know\" is fine.")
         insulin_unknown = st.checkbox("I don't know this one (use a typical value)", key="ins")
         dpf = st.number_input(
             "Family-history score", 0.05, 2.5, DEFAULTS["DiabetesPedigreeFunction"], step=0.01,
@@ -143,7 +149,12 @@ if last:
             "**Not flagged.** This profile looks less similar to patients with diabetes. "
             "That is not a reassurance either: this model misses about 4 in 10 people who do have diabetes.")
     st.caption("The score is how much a profile resembles diabetic patients in the data. "
-               "It is not your personal chance of having diabetes.")
+               "It is not your personal chance of having diabetes, and changing a value such as BMI "
+               "does not show what would happen if your weight changed.")
+    st.info(
+        "**Whatever the score:** a fasting glucose of 126 mg/dL (7.0 mmol/L) or higher, a 2-hour glucose of "
+        "200 mg/dL (11.1 mmol/L) or higher, or an HbA1c of 6.5% or higher can indicate diabetes on its own. "
+        "If you have any of these results, talk to a clinician.")
 
     if last["left_blank"]:
         st.caption("Left blank, so the model filled in a typical value from its training data: "
