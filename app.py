@@ -238,7 +238,9 @@ with st.expander("What does the model pay attention to?"):
 with st.expander("About this project"):
     st.write(
         "Four models (Logistic Regression, a Decision Tree, a shallower Decision Tree and a Random Forest) "
-        "were trained and compared. The Random Forest was chosen because it held up best in "
-        "cross-validation. In the original data, missing measurements were hidden as zeros. They were "
+        "were trained and compared. When the comparison was repeated 50 times on all 768 patients, Logistic "
+        "Regression and the Random Forest were practically tied (AUC 0.84 and 0.83). The Random Forest was kept "
+        "because it catches slightly more patients with diabetes (recall 60% against 56%). "
+        "In the original data, missing measurements were hidden as zeros. They were "
         "turned into blanks and filled with the median of the training patients inside the model's "
         "pipeline, so the test patients never influenced the fill.")
