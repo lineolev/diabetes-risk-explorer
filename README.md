@@ -1,6 +1,8 @@
 # Diabetes Risk Explorer
 
-A diabetes risk screening demo built from the Pima Indians dataset: enter a few health measurements, see how closely the profile resembles patients who had diabetes, and see how far the model can be trusted.
+A diabetes risk demo built from the Pima Indians dataset: enter a few health measurements, see how closely the profile resembles patients who had diabetes, and see how far the model can be trusted.
+
+**Built with:** Python, pandas, scikit-learn, Streamlit. **Result:** a Random Forest with AUC 0.82 and recall 0.61 on 154 test patients, with its limits stated openly.
 
 **Try the app: https://diabetes-risk-explorer-ly.streamlit.app/**
 
@@ -41,6 +43,7 @@ At the app's default flag line (score above 0.50), the model caught 33 of the 54
 - It misses about 4 in 10 people who do have diabetes.
 - Half of the insulin values and about 3 in 10 skin-fold values in the data were missing, and the data set is small.
 - The score shows how much a profile resembles diabetic patients in the data. It is not a personal chance of having diabetes.
+- The glucose value must be the 2-hour value from a glucose tolerance test. A fasting or random glucose is not comparable and would give a misleadingly low score.
 
 ## Run it yourself
 
