@@ -19,21 +19,21 @@ If the app shows a "gone to sleep" screen, click the button to wake it. This tak
 1. **Clean:** in this dataset a 0 sometimes means "not measured" (for example, a blood pressure of 0). I turned those zeros into blanks.
 2. **Split:** 614 patients for training and 154 for testing. The test patients stay hidden until the end.
 3. **Pipeline:** one scikit-learn Pipeline fills the blanks with the median of the training patients, rescales the numbers, and trains the model. Because it learns only from the training patients, the test results are not inflated by data leakage.
-4. **Compare:** I compared four models and chose the Random Forest using cross-validation, not a single test split.
+4. **Compare:** I compared four models on a held-out test set, then repeated the comparison 50 times with cross-validation. Logistic Regression and the Random Forest came out about equal, and I kept the Random Forest.
 5. **App:** the Streamlit app loads the saved Pipeline, shows a score, warns when a value is outside the range the model learned from, and lets you move the flag line to see the trade-off.
 
 ## Results
 
-Measured on 154 test patients (54 with diabetes, 100 without):
+Repeating the test 50 times on all 768 patients (5-fold cross-validation, 10 repeats; mean give or take spread):
 
 | Model | Accuracy | Precision | Recall | AUC |
 |---|---|---|---|---|
-| Logistic Regression | 0.71 | 0.60 | 0.50 | 0.81 |
-| Decision Tree | 0.68 | 0.55 | 0.48 | 0.64 |
-| Decision Tree (depth 4) | 0.79 | 0.70 | 0.69 | 0.79 |
-| **Random Forest (chosen)** | 0.77 | 0.70 | 0.61 | 0.82 |
+| Logistic Regression | 0.77 ± 0.03 | 0.71 ± 0.06 | 0.56 ± 0.07 | 0.84 ± 0.03 |
+| Decision Tree | 0.70 ± 0.04 | 0.57 ± 0.06 | 0.58 ± 0.07 | 0.67 ± 0.04 |
+| Decision Tree (depth 4) | 0.73 ± 0.03 | 0.62 ± 0.06 | 0.65 ± 0.10 | 0.79 ± 0.04 |
+| **Random Forest (chosen)** | 0.76 ± 0.03 | 0.68 ± 0.05 | 0.60 ± 0.05 | 0.83 ± 0.03 |
 
-Why the Random Forest: its cross-validated AUC is higher and steadier than the depth-4 tree's (0.82 give or take 0.02, against 0.76 give or take 0.03). Tuning it made the test result slightly worse, so I kept the untuned version.
+**Why the Random Forest:** Logistic Regression and the Random Forest are practically tied, and a simpler Logistic Regression would also be a reasonable choice. I kept the Random Forest because it catches slightly more patients with diabetes (recall 0.60 against 0.56) and was already trained and deployed. The depth-4 tree's good single-split result (accuracy 0.79) did not hold up (0.73 on average). Tuning the Random Forest made the test result slightly worse, so I kept the untuned version.
 
 At the app's default flag line (score above 0.50), the model caught 33 of the 54 patients with diabetes, missed 21, and wrongly flagged 14 of the 100 patients without diabetes.
 
